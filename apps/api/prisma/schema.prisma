@@ -106,6 +106,7 @@ model GrammarLesson {
 
 model GrammarQuestion {
   id          String       @id @default(uuid())
+  stableId    String       @unique @map("stable_id")
   lessonId    String       @map("lesson_id")
   type        QuestionType
   prompt      String
@@ -129,6 +130,7 @@ model GrammarAttempt {
   totalQuestions Int          @map("total_questions")
   correctCount   Int          @map("correct_count")
   answers        Json
+  questionIds    Json         @default("[]") @map("question_ids")
   createdAt      DateTime     @default(now()) @map("created_at")
 
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)

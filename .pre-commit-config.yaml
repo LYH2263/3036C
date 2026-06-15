@@ -1,0 +1,20 @@
+repos:
+  - repo: local
+    hooks:
+      - id: data-lint
+        name: Data Quality Lint
+        entry: pnpm data:lint
+        language: system
+        pass_filenames: false
+        files: ^apps/api/prisma/data/.*\.txt$
+        description: 'Validate word list data files before commit'
+        stages: [pre-commit]
+
+      - id: data-lock-check
+        name: Data Lock Check
+        entry: pnpm data:lint:check
+        language: system
+        pass_filenames: false
+        files: ^apps/api/prisma/data/.*\.txt$
+        description: 'Check for data drift against lock file'
+        stages: [pre-commit]

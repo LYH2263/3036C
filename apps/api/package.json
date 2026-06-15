@@ -10,7 +10,11 @@
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma db push",
-    "prisma:seed": "tsx prisma/seed.ts"
+    "prisma:seed": "tsx prisma/seed.ts",
+    "data:lint": "tsx prisma/data-lint.ts",
+    "data:lint:check": "tsx prisma/data-lint.ts --check-lock",
+    "data:lint:report": "tsx prisma/data-lint.ts --report prisma/data/validation-report.json",
+    "data:lint:write-lock": "tsx prisma/data-lint.ts --write-lock --report prisma/data/validation-report.json"
   },
   "dependencies": {
     "@lexigram/shared": "workspace:*",

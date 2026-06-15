@@ -17,6 +17,10 @@
     "prisma:generate": "pnpm --filter @lexigram/api prisma:generate",
     "prisma:migrate": "pnpm --filter @lexigram/api prisma:migrate",
     "prisma:seed": "pnpm --filter @lexigram/api prisma:seed",
+    "data:lint": "pnpm --filter @lexigram/api data:lint",
+    "data:lint:check": "pnpm --filter @lexigram/api data:lint:check",
+    "data:lint:report": "pnpm --filter @lexigram/api data:lint:report",
+    "data:lint:write-lock": "pnpm --filter @lexigram/api data:lint:write-lock",
     "e2e:install": "playwright install chromium",
     "e2e:docker:up": "docker compose up -d --build",
     "e2e:docker:down": "docker compose down -v",
@@ -28,5 +32,8 @@
     "concurrently": "9.2.1",
     "cross-env": "10.1.0",
     "wait-on": "8.0.5"
+  },
+  "dependencies": {
+    "tsx": "^4.22.4"
   }
 }

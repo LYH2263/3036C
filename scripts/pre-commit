@@ -1,0 +1,40 @@
+#!/usr/bin/env sh
+# pre-commit hook for data validation
+# To install: cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+set -e
+
+echo "🔍 Running pre-commit data validation..."
+
+# Check if data files were modified
+DATA_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E 'apps/api/prisma/data/.*\.txt$' || true)
+
+if [ -z "$DATA_FILES" ]; then
+  echo "✅ No data files modified, skipping data:lint"
+  exit 0
+fi
+
+echo "📋 Modified data files:"
+echo "$DATA_FILES"
+echo ""
+
+# Run data lint with lock check
+if ! pnpm data:lint:check; then
+  echo ""
+  echo "❌ Data lock check failed!"
+  echo "   If this is intentional, run: pnpm data:lint:write-lock"
+  echo "   Then commit again."
+  exit 1
+fi
+
+# Run full data lint
+if ! pnpm data:lint; then
+  echo ""
+  echo "❌ Data validation failed!"
+  echo "   Run: pnpm data:lint for the full report"
+  echo "   Fix the issues and commit again."
+  exit 1
+fi
+
+echo "✅ Data validation passed!"
+exit 0

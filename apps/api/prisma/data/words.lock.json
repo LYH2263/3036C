@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "schemaVersion": "1.0.0",
+  "contentHashes": {
+    "wordList": "d6b3e04f1ac30be6525d41474166c0bff28486ecd8c48dcb0ab9c7c9cc05ed86",
+    "explainedList": "929c58afed1be72f6d78cc007a907f254e401cfb2942d4ecde49402ff98c3dce",
+    "combined": "d497272501a61ac70b3934202b2d6b134f3e3f5e5b0de72be6b2b5e231d9fa2a"
+  },
+  "metadata": {
+    "targetWordsCount": 9300,
+    "validWordsCount": 9300,
+    "generatedAt": "2026-06-15T21:28:58.878Z",
+    "generatedBy": "data-lint-cli",
+    "coreWordsCount": 60
+  },
+  "signature": "6a5f953b8a266815712ab9be6b9db6d976485301ff310044e7fa7fda11c0717b"
+}

@@ -1,0 +1,82 @@
+name: Data Quality Checks
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'apps/api/prisma/data/**/*.txt'
+      - 'apps/api/prisma/data-validation.ts'
+      - 'apps/api/prisma/data-lint.ts'
+      - 'apps/api/prisma/core-words.ts'
+      - 'apps/api/prisma/lock-file.ts'
+      - 'apps/api/prisma/grammar-lessons.ts'
+      - 'apps/api/prisma/words.lock.json'
+      - '.github/workflows/data-quality.yml'
+  pull_request:
+    paths:
+      - 'apps/api/prisma/data/**/*.txt'
+      - 'apps/api/prisma/data-validation.ts'
+      - 'apps/api/prisma/data-lint.ts'
+      - 'apps/api/prisma/core-words.ts'
+      - 'apps/api/prisma/lock-file.ts'
+      - 'apps/api/prisma/grammar-lessons.ts'
+      - 'apps/api/prisma/words.lock.json'
+      - '.github/workflows/data-quality.yml'
+
+jobs:
+  data-lint:
+    name: Data Validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10.26.1'
+          run_install: false
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> $GITHUB_OUTPUT
+
+      - name: Setup pnpm cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ${{ github.workspace }}
+
+      - name: Run data lint with lock check
+        run: pnpm data:lint:check
+        working-directory: ${{ github.workspace }}
+
+      - name: Run full data lint with report
+        run: pnpm data:lint:report
+        working-directory: ${{ github.workspace }}
+
+      - name: Upload validation report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-report
+          path: apps/api/prisma/data/validation-report.json
+          retention-days: 30
