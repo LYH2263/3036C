@@ -1,0 +1,51 @@
+-- =====================================================================
+-- 词汇搜索性能索引脚本
+-- 用法：在完成 `prisma db push` 后，对目标数据库执行此文件内容
+--       psql $DATABASE_URL -f prisma/create-indexes.sql
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 1. LOWER(word) 表达式 B-tree 索引
+--    作用：
+--      - 加速精确匹配 (LOWER(word) = 'kw')
+--      - 加速前缀匹配 (LOWER(word) LIKE 'kw%') —— 该条件是 sargable
+--      - 同时支持 ORDER BY LOWER(word) ASC 的索引排序（避免 filesort）
+--    成本：与普通列索引相当，写入开销极小，几乎必建
+-- ---------------------------------------------------------------------
+CREATE INDEX IF NOT EXISTS idx_word_entries_word_lower
+  ON word_entries (LOWER(word) text_pattern_ops);
+
+-- ---------------------------------------------------------------------
+-- 2. pg_trgm 扩展 + GIN 索引（数据量 >= 1 万行时推荐启用）
+--    作用：
+--      - 加速原本非 sargable 的子串匹配 (LOWER(word) LIKE '%kw%')
+--      - word % 'kw' 的相似度查询也可使用
+--    成本：
+--      - GIN 索引体积较大（约为数据的 50%~100%）
+--      - 写入有一定开销，但查询能从全表扫描降到位图索引扫描
+--    前提：需要超级用户权限 CREATE EXTENSION；若受限请让 DBA 执行
+-- ---------------------------------------------------------------------
+-- CREATE EXTENSION IF NOT EXISTS pg_trgm;
+--
+-- CREATE INDEX IF NOT EXISTS idx_word_entries_word_lower_trgm
+--   ON word_entries USING GIN (LOWER(word) gin_trgm_ops);
+
+-- ---------------------------------------------------------------------
+-- 验证索引是否生效（在 psql 中执行，替换 'apple' 为实际关键词）：
+--   EXPLAIN ANALYZE
+--   SELECT id, word, definition, example_sentence, phonetic
+--   FROM word_entries
+--   WHERE LOWER(word) LIKE '%apple%'
+--   ORDER BY
+--     CASE
+--       WHEN LOWER(word) = 'apple' THEN 0
+--       WHEN LOWER(word) LIKE 'apple%' THEN 1
+--       ELSE 2
+--     END,
+--     LOWER(word) ASC
+--   LIMIT 20;
+-- 期望输出：
+--   - 前缀/精确匹配：Index Scan using idx_word_entries_word_lower
+--   - 子串匹配（已建 trgm 索引）：Bitmap Heap Scan using idx_word_entries_word_lower_trgm
+--   - 未建 trgm 时退化为 Seq Scan（这是正常的，属于可接受权衡）
+-- ---------------------------------------------------------------------

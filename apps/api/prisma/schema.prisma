@@ -46,6 +46,10 @@ model WordEntry {
 
   @@index([word])
   @@map("word_entries")
+
+  /// 性能补充（需通过原生 SQL 创建，详见 prisma/create-indexes.sql：
+  ///   1. LOWER(word) 表达式 B-tree 索引：加速前缀匹配 LIKE 'kw%'（sargable）
+  ///   2. pg_trgm GIN 索引：加速子串匹配 LIKE '%kw%'（数据量大时启用）
 }
 
 model UserWordProgress {
